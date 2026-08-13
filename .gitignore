@@ -1,0 +1,10 @@
+ft_traceroute*
+
+*.o
+*.d
+*.out
+*.json
+vg*
+
+.cache/
+build*/

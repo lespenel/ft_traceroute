@@ -45,7 +45,7 @@ $(BUILDDIR)/%.o: $(SRC_DIR)/%.c
 cap:
 	sudo setcap cap_net_raw+ep ./$(NAME)
 
-.PHONY: cap
+.PHONY: uncap
 uncap:
 	sudo setcap -r ./$(NAME)
 
