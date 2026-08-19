@@ -6,5 +6,5 @@
 void opt_print(t_options *o)
 {
 	printf("ttl          %d\n", o->ttl);
-	printf("host		 %s\n", o->hosts);
+	printf("host		 %s\n", o->host);
 }

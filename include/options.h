@@ -10,7 +10,7 @@ typedef struct s_options
 {
 	int			ttl;
 
-	const char *hosts;
+	const char *host;
 
 }	t_options;
 

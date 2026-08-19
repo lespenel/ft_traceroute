@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -15,22 +16,20 @@ struct	s_help
 
 static void		print_entry(const struct s_help *line, size_t longest_width);
 static size_t	find_longest_opt(const struct s_help *map, size_t map_len);
-static void		printf_header(void);
-static void		printf_footer(void);
+static void		print_footer(void);
 
 int	opt_help(void)
 {
 	static const struct s_help	map[] = {
-		{'h', "help", "give this help list"},
-		{'m', "max_ttl", "Set the max number of hops (max TTL to be reached). Default is 30"},
+		{'h', "help", "Read this help and exit"},
+		{'m', "max-hops=max_ttl", "Set the max number of hops (max TTL to be reached). Default is 30"},
 	};
 	const size_t				map_len = (sizeof(map) / sizeof(map[0]));
 	const size_t				longest_opt = find_longest_opt(map, map_len);
 
-	printf_header();
 	for (size_t i = 0; i < map_len; ++i)
 		print_entry(&map[i], longest_opt);
-	printf_footer();
+	print_footer();
 	return (PARSE_STOP);
 }
 
@@ -49,6 +48,28 @@ static size_t	find_longest_opt(const struct s_help *map, size_t map_len)
 	return (longest_opt);
 }
 
+void	print_info(const char *info, size_t longest_span)
+{
+	size_t	line_margin = longest_span + MIN_WIDTH + 8;
+	size_t	info_max_size = 80 - line_margin;
+	size_t	len = strlen(info);
+
+	if (len < info_max_size)
+	{
+		printf("%s\n", info);
+		return ;
+	}
+
+	while (len > info_max_size)
+	{
+		printf("%.*s\n", (int)info_max_size, info);
+		len -= info_max_size;
+		info += info_max_size;
+	}
+	printf("%*s%s\n", (int)line_margin, "", info);
+
+}
+
 static void	print_entry(const struct s_help *line, size_t longest_span)
 {
 	size_t	padding;
@@ -63,14 +84,10 @@ static void	print_entry(const struct s_help *line, size_t longest_span)
 		padding = longest_span - strlen(line->opt_long) + MIN_WIDTH;
 		printf("--%s%*s", line->opt_long, (int)padding, " ");
 	}
-	printf("%s\n", line->info);
+	print_info(line->info, longest_span);
 }
 
-static void	printf_header(void)
-{
-}
-
-static void	printf_footer(void)
+static void	print_footer(void)
 {
 	printf("\nReport bugs to <lespenel@student.42lyon.fr>.\n");
 }
