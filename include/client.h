@@ -11,9 +11,9 @@ typedef struct s_client
 }	t_client;
 
 struct s_options;
-struct sockaddr;
 
 int		client_init(t_client *client, struct s_options *options);
 void	client_clear(t_client *client);
+int		client_run(t_client *c, struct s_options *o);
 
 #endif

@@ -4,35 +4,49 @@
 
 #include "options.h"
 
-static int	parse_ttl(char *optarg, int *ttl);
+static int	parse_ttl_max(char *optarg, int *ttl_max);
+static int	parse_first_ttl(char *optarg, int *first_ttl);
 
 int	opt_handle(int opt, char * const *argv, t_options *o)
 {
 	switch (opt) {
 		case '?':
-			fprintf(stderr, "Try 'ft_traceroute --help' for more information.\n");
+			fprintf(stderr, "Bad option `%s' (argc %d)\n",
+					argv[optind - 1], optind - 1);
 			return (PARSE_ERRROR);
 
 		case 'h':
 			return (opt_help());
 
 		case 'm':
-			return (parse_ttl(optarg, &o->ttl));
+			return (parse_ttl_max(optarg, &o->max_ttl));
+
+		case 'f':
+			return (parse_first_ttl(optarg, &o->first_ttl));
 
 		default :
 			return (PARSE_ERRROR);
-
-			(void)argv;
 	}
 }
 
-static int	parse_ttl(char *optarg, int *ttl)
+static int	parse_ttl_max(char *optarg, int *ttl_max)
 {
 	size_t	val;
 
-	if (opt_parse_size_t(optarg, &val, 1, MAX_TTL) == PARSE_ERRROR)
+	if (opt_parse_size_t(optarg, &val, 1, MAX_VAL_TTL) == PARSE_ERRROR)
 		return (PARSE_ERRROR);
 
-	*ttl = val;
+	*ttl_max = val;
+	return (PARSE_OK);
+}
+
+static int	parse_first_ttl(char *optarg, int *first_ttl)
+{
+	size_t	val;
+
+	if (opt_parse_size_t(optarg, &val, 1, MAX_VAL_TTL) == PARSE_ERRROR)
+		return (PARSE_ERRROR);
+
+	*first_ttl = val;
 	return (PARSE_OK);
 }

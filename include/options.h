@@ -4,13 +4,17 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define MAX_TTL 255
+#define MAX_VAL_TTL 255
+
+#include <netdb.h>
 
 typedef struct s_options
 {
-	int			ttl;
+	int				max_ttl;
+	int				first_ttl;
 
-	const char *host;
+	const char		*raw_host;
+	struct addrinfo addr;
 
 }	t_options;
 
