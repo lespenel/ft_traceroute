@@ -1,10 +1,23 @@
 SRC := main.c \
 	   \
+	   checksum/checksum_is_valid.c \
+	   checksum/checksum_calc.c \
+	   \
 	   client/client_init.c \
 	   client/client_clear.c \
 	   client/client_run.c \
 	   client/client_send.c \
 	   client/client_recv.c \
+	   \
+	   icmp/icmp_parse.c \
+	   icmp/icmp_print.c \
+	   \
+	   ip/ip_header_parse.c \
+	   ip/ip_header_print.c \
+	   ip/iptoa.c \
+	   \
+	   packet/packet_parse.c \
+	   packet/packet_print_dump.c \
 	   \
 	   options/opt_debug.c \
 	   options/opt_handle.c \
@@ -13,3 +26,7 @@ SRC := main.c \
 	   options/opt_parse.c \
 	   options/opt_parse_size_t.c \
 	   \
+	   utils/print_mem_dump.c \
+	   utils/uint16_from_raw.c \
+	   utils/uint32_from_raw.c \
+	   utils/time.c \

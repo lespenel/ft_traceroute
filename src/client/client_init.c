@@ -1,14 +1,34 @@
 #include <errno.h>
 #include <netinet/in.h>
 #include <stdio.h>
+#include <string.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
 #include "client.h"
 #include "options.h"
 
-static int	set_sockopts(t_options *o, int sock_fd);
+static int	set_dtg_sockopts(t_options *o, int sock_fd);
+static int	set_raw_sockopts(t_options *o, int sock_fd);
 static int	set_ttl(int sock_fd, int ttl);
+static int	set_rcvtime(int sock_fd, long int sec, long int usec);
+
+#define RCVTIME_TIMEO_S		1
+#define RCVTIME_TIMEO_US	0
+
+static void	fill_data_buf(void *s, size_t n)
+{
+	size_t i = 0;
+	size_t j = 0x40;
+
+	while (i < n)
+	{
+		// 40 to 7F
+		((unsigned char *)s)[i] = j;
+		j = (j + 1) % 0x40 + 0x40;
+		++i;
+	}
+}
 
 int	client_init(t_client *c, t_options *o)
 {
@@ -30,19 +50,38 @@ int	client_init(t_client *c, t_options *o)
 		return (-1);
 	}
 
-	if (set_sockopts(o, c->sock_udp) < 0)
+	if (set_raw_sockopts(o, c->sock_raw) < 0 ||
+			set_dtg_sockopts(o, c->sock_udp) < 0)
 	{
 		close(c->sock_udp);
 		close(c->sock_raw);
 		return (-1);
 	}
-
+	memset(c->tx_buf, 0, sizeof(c->tx_buf));
+	fill_data_buf(c->tx_buf, o->data_size);
+	c->prob_current_port = o->default_port;
+	client_reset(c);
 	return (0);
 }
 
-static int	set_sockopts(t_options *o, int sock_fd)
+void	client_reset(t_client *c)
+{
+	c->prob_has_reply = 0;
+	c->prob_sent = 0;
+	c->prob_sent_time = 0;
+}
+
+static int	set_dtg_sockopts(t_options *o, int sock_fd)
 {
 	if (o->first_ttl > 0 && set_ttl(sock_fd, o->first_ttl) < 0)
+		return (-1);
+	return (0);
+}
+
+static int	set_raw_sockopts(t_options *o, int sock_fd)
+{
+	(void)o;
+	if (set_rcvtime(sock_fd, RCVTIME_TIMEO_S, RCVTIME_TIMEO_US) < 0)
 		return (-1);
 	return (0);
 }
@@ -52,6 +91,21 @@ static int	set_ttl(int sock_fd, int ttl)
 	if (setsockopt(sock_fd, IPPROTO_IP, IP_TTL, &ttl, sizeof(ttl)) < 0)
 	{
 		perror("setsockopt IP_TTL");
+		return (-1);
+	}
+	return (0);
+}
+
+static int	set_rcvtime(int sock_fd, long int sec, long int usec)
+{
+	struct	timeval	rx_to;
+
+	rx_to.tv_sec = sec;
+	rx_to.tv_usec = usec;
+
+	if (setsockopt(sock_fd, SOL_SOCKET, SO_RCVTIMEO, &rx_to, sizeof(rx_to)) < 0)
+	{
+		perror("setsockopt SO_RCVTIMEO");
 		return (-1);
 	}
 	return (0);

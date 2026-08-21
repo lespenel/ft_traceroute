@@ -3,11 +3,13 @@
 
 #define TRACEROUTE_EXIT_CODE	2
 
+#include <stdio.h>
 int	main(int argc, char **argv)
 {
 	t_client	client;
 	t_options	options;
 	int			parse_ret;
+    setvbuf(stdout, NULL, _IONBF, 0);
 
 	opt_init(&options);
 	parse_ret = opt_parse(argc, argv, &options);

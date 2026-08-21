@@ -12,7 +12,7 @@ void opt_print(t_options *o)
 	printf("first_ttl          %d\n", o->first_ttl);
 	printf("ttl_max            %d\n", o->max_ttl);
 	printf("host               %s\n", o->raw_host);
-	struct sockaddr_in	*addr = (struct sockaddr_in *)o->addr.ai_addr;
+	struct sockaddr_in	*addr = (struct sockaddr_in *)&o->addr;
 
 
 	if (o->raw_host == NULL)

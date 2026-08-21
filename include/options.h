@@ -12,10 +12,13 @@ typedef struct s_options
 {
 	int				max_ttl;
 	int				first_ttl;
+	int				numeric;
+	int				max_probe;
 	uint16_t		default_port;
+	size_t			data_size;
 
 	const char		*raw_host;
-	struct addrinfo addr;
+	struct sockaddr addr;
 
 }	t_options;
 

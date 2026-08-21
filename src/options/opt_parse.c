@@ -6,7 +6,8 @@
 #include "options.h"
 
 static int	parse_host(int argc, char * const *argv, t_options *o);
-static int	resolve_host(const char *ip, struct addrinfo *out_addr);
+static int	resolve_host(const char *ip, struct sockaddr *out_addr);
+static int	parse_packet_len(int argc, char * const *argv, t_options *o);
 
 /**
  * @return -1 if error, 0 if ok, 1 if ok and need to exit the progam 
@@ -29,13 +30,15 @@ int	opt_parse(int argc, char * const *argv, t_options *o)
 		if (ret != PARSE_OK)
 			return (ret);
 	}
-	return (parse_host(argc, argv, o));
+	if (parse_host(argc, argv, o) != PARSE_OK)
+		return (PARSE_ERRROR);
+	return (parse_packet_len(argc, argv, o));
 }
 
 static int	parse_host(int argc, char * const *argv, t_options *o)
 {
 	if (optind < argc)
-		o->raw_host = *(argv + optind);
+		o->raw_host = argv[optind];
 
 	if (o->raw_host == NULL)
 	{
@@ -51,11 +54,11 @@ static int	parse_host(int argc, char * const *argv, t_options *o)
 				`%s' on position 1 (argc %d)\n", argv[optind], optind);
 		return (PARSE_ERRROR);
 	}
-
+	++optind;
 	return (PARSE_OK);
 }
 
-static int	resolve_host(const char *ip, struct addrinfo *out_addr)
+static int	resolve_host(const char *ip, struct sockaddr *out_addr)
 {
 	struct	addrinfo	hints;
 	struct	addrinfo	*addr;
@@ -72,8 +75,15 @@ static int	resolve_host(const char *ip, struct addrinfo *out_addr)
 		fprintf(stderr, "%s: %s\n", ip, gai_strerror(ret));
 		return (-1);
 	}
-	memcpy(out_addr, addr, sizeof(*addr));
+	memcpy(out_addr, addr->ai_addr, sizeof(struct sockaddr));
 	freeaddrinfo(addr);
-	out_addr->ai_next = NULL;
 	return (0);
+}
+
+static int	parse_packet_len(int argc, char * const *argv, t_options *o)
+{
+	if (optind >= argc)
+		return (PARSE_OK);
+
+	return (opt_parse_size_t(argv[optind], &o->data_size, 0, 65000));
 }
