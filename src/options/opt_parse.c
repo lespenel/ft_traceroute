@@ -64,7 +64,7 @@ static int	resolve_host(const char *ip, struct addrinfo *out_addr)
 	memset(&hints, 0, sizeof(struct addrinfo));
 	hints.ai_family = AF_INET;
 	hints.ai_socktype = SOCK_RAW;
-	hints.ai_protocol = IPPROTO_ICMP;
+	hints.ai_protocol = IPPROTO_UDP;
 
 	ret = getaddrinfo(ip, 0, &hints, &addr);
 	if (ret != 0)

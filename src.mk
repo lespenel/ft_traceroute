@@ -3,6 +3,8 @@ SRC := main.c \
 	   client/client_init.c \
 	   client/client_clear.c \
 	   client/client_run.c \
+	   client/client_send.c \
+	   client/client_recv.c \
 	   \
 	   options/opt_debug.c \
 	   options/opt_handle.c \
