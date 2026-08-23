@@ -57,6 +57,21 @@ int	client_init(t_client *c, t_options *o)
 		close(c->sock_raw);
 		return (-1);
 	}
+	struct sockaddr_in a;
+
+	c->bind_port = SRC_PORT_BASE | (uint16_t)getpid();
+
+	a.sin_family = AF_INET;
+	a.sin_addr.s_addr = INADDR_ANY;
+	a.sin_port = htons(c->bind_port);
+	if (bind(c->sock_udp, (struct sockaddr *)&a, sizeof(struct sockaddr_in)) < 0)
+	{
+		close(c->sock_udp);
+		close(c->sock_raw);
+		perror("bind");
+		return (-1);
+	}
+	printf("src port: %u, pid: %u\n", ntohs(a.sin_port), (uint16_t)getpid());
 	memset(c->tx_buf, 0, sizeof(c->tx_buf));
 	fill_data_buf(c->tx_buf, o->data_size);
 	c->prob_current_port = o->default_port;
