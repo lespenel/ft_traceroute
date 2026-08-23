@@ -8,6 +8,7 @@ SRC := main.c \
 	   client/client_run.c \
 	   client/client_send.c \
 	   client/client_recv.c \
+	   client/handle_packet.c \
 	   \
 	   icmp/icmp_parse.c \
 	   icmp/icmp_print.c \

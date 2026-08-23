@@ -19,13 +19,15 @@ int	opt_parse(int argc, char * const *argv, t_options *o)
 		{"help", no_argument, NULL, 'h'},
 		{"max-hops", required_argument, NULL, 'm'},
 		{"first", required_argument, NULL, 'f'},
+		{"queries", required_argument, NULL, 'q'},
+		{"numeric", no_argument, NULL, 'n'},
 		{0, 0, 0, 0}
 	};
 	int	opt;
 	int	ret;
 
 	opterr = 0;
-	while ((opt = getopt_long(argc, argv, "hm:f:", long_op, NULL)) != -1)
+	while ((opt = getopt_long(argc, argv, "hnm:f:q:", long_op, NULL)) != -1)
 	{
 		ret = opt_handle(opt, argv, o);
 		if (ret != PARSE_OK)
@@ -51,8 +53,7 @@ static int	parse_host(int argc, char * const *argv, t_options *o)
 
 	if (resolve_host(o->raw_host, &o->addr) != 0)
 	{
-		fprintf(stderr, "Cannot handle \"host\" cmdline arg \
-				`%s' on position 1 (argc %d)\n", argv[optind], optind);
+		fprintf(stderr, "Cannot handle \"host\" cmdline arg `%s' on position 1 (argc %d)\n", argv[optind], optind);
 		return (PARSE_ERRROR);
 	}
 	++optind;

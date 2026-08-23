@@ -40,14 +40,8 @@ static int	print_error_pkt(t_client *c, t_options *o, t_packet *pkt)
 	float us = (get_time_us() - c->prob_sent_time) / 1000.;
 
 	if (c->prob_recv <= 1)
-	{
-		print_hop_name(c, pkt, o->numeric);
-		c->prob_recv = 1;
-	}
-	if (c->prob_sent == o->max_probe)
-		printf(" %.3f ms\n", us);
-	else
-		printf(" %.3f ms ", us);
+		print_hop_name(pkt, o->numeric);
+	printf(" %.3f ms", us);
 	return (0);
 }
 
@@ -93,8 +87,8 @@ static int	print_hop_name(t_packet *pkt, uint8_t numeric)
 		ret = getnameinfo((struct sockaddr *)&addr, sizeof(struct sockaddr_in),
 				host, NI_MAXHOST, NULL, 0, NI_NAMEREQD);
 	if (ret != 0)
-		printf("%s (%s)", src_ip, src_ip);
+		printf("%s (%s) ", src_ip, src_ip);
 	else
-		printf("%s (%s)", host, src_ip);
+		printf("%s (%s) ", host, src_ip);
 	return (0);
 }

@@ -13,8 +13,8 @@ static int	set_raw_sockopts(t_options *o, int sock_fd);
 static int	set_ttl(int sock_fd, int ttl);
 static int	set_rcvtime(int sock_fd, long int sec, long int usec);
 
-#define RCVTIME_TIMEO_S		0
-#define RCVTIME_TIMEO_US	(20 * 1000)
+#define RCVTIME_TIMEO_S		5
+#define RCVTIME_TIMEO_US	(0 * 1000)
 
 static void	fill_data_buf(void *s, size_t n)
 {

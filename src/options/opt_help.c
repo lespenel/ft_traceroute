@@ -24,7 +24,9 @@ int	opt_help(void)
 	static const struct s_help	map[] = {
 		{'h', "help", "Read this help and exit"},
 		{'m', "max-hops=max_ttl", "Set the max number of hops (max TTL to be reached). Default is 30"},
-		{'f', "first=first_ttl", "specifies with what TTL to start. Defaults to 1."},
+		{'f', "first=first_ttl", "specifies with what TTL to start. Defaults to 1"},
+		{'q', "queries=nqueries", "Set the number of probes per each hop. Default is 3"},
+		{'n', "numeric", "Do not resolve IP addresses to their domain names"},
 	};
 	const size_t				map_len = (sizeof(map) / sizeof(map[0]));
 	const size_t				longest_opt = find_longest_opt(map, map_len);
@@ -90,5 +92,10 @@ static void	print_entry(const struct s_help *line, size_t longest_span)
 
 static void	print_footer(void)
 {
-	printf("\nReport bugs to <lespenel@student.42lyon.fr>.\n");
+	printf("\nArguments:\n");
+	printf("+%5shost%10sThe host to traceroute to\n", "", "");
+	printf("%6spacketlen", "");
+	printf("%5sThe full packet length (default is the length of an IP\n", "");
+	printf("%20sheader plus 40). Can be ignored or increased to a minimal\n", "");
+	printf("%20sallowed value\n", "");
 }

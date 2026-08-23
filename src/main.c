@@ -11,7 +11,8 @@ int	main(int argc, char **argv)
 	t_options	options;
 	int			parse_ret;
 
-	setvbuf(stdout, NULL, _IONBF, 0);
+	if (setvbuf(stdout, NULL, _IONBF, 0) < 0)
+		return (TRACEROUTE_EXIT_CODE);
 
 	opt_init(&options);
 	parse_ret = opt_parse(argc, argv, &options);

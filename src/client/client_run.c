@@ -37,6 +37,10 @@ static int	handle_single_hop(t_client *c, t_options *o, int curr_tll)
 		if (client_recv(c, o) == -1)
 			return (-1);
 		c->prob_current_port++;
+		if (c->prob_sent >= o->max_probe)
+			printf("\n");
+		else
+			printf(" ");
 	}
 	return (0);
 }

@@ -32,9 +32,8 @@ int	client_recv(t_client *c, t_options *o)
 
 static int	handle_timeout(t_client *c, t_options *o)
 {
-	if (c->prob_sent == o->max_probe)
-		printf("*\n");
-	else
-		printf("* ");
+	(void)c;
+	(void)o;
+	printf("*");
 	return (0);
 }
