@@ -13,8 +13,8 @@ static int	set_raw_sockopts(t_options *o, int sock_fd);
 static int	set_ttl(int sock_fd, int ttl);
 static int	set_rcvtime(int sock_fd, long int sec, long int usec);
 
-#define RCVTIME_TIMEO_S		1
-#define RCVTIME_TIMEO_US	0
+#define RCVTIME_TIMEO_S		0
+#define RCVTIME_TIMEO_US	(20 * 1000)
 
 static void	fill_data_buf(void *s, size_t n)
 {
@@ -60,13 +60,14 @@ int	client_init(t_client *c, t_options *o)
 	memset(c->tx_buf, 0, sizeof(c->tx_buf));
 	fill_data_buf(c->tx_buf, o->data_size);
 	c->prob_current_port = o->default_port;
+	c->status = RUNNING;
 	client_reset(c);
 	return (0);
 }
 
 void	client_reset(t_client *c)
 {
-	c->prob_has_reply = 0;
+	c->prob_recv = 0;
 	c->prob_sent = 0;
 	c->prob_sent_time = 0;
 }

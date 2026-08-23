@@ -4,7 +4,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define IP_HEADER_LEN		20
+#define UDP_HEADER_LEN		8
+
 #define DATA_MAX			65000
+
+typedef enum e_status
+{
+	STOP,
+	RUNNING,
+}	t_status;
 
 typedef struct s_client
 {
@@ -13,7 +22,9 @@ typedef struct s_client
 
 	char		tx_buf[DATA_MAX];
 
-	int			prob_has_reply;
+	uint8_t		status;
+
+	int			prob_recv;
 	int			prob_sent;
 	uint64_t	prob_sent_time;
 	uint16_t	prob_current_port;

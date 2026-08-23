@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "client.h"
 #include "options.h"
 
 static int	parse_host(int argc, char * const *argv, t_options *o);
@@ -85,5 +86,12 @@ static int	parse_packet_len(int argc, char * const *argv, t_options *o)
 	if (optind >= argc)
 		return (PARSE_OK);
 
-	return (opt_parse_size_t(argv[optind], &o->data_size, 0, 65000));
+	if (opt_parse_size_t(argv[optind], &o->data_size, 0, 65000) != PARSE_OK)
+		return (PARSE_ERRROR);
+
+	if (o->packet_size < (IP_HEADER_LEN + UDP_HEADER_LEN))
+		o->packet_size = IP_HEADER_LEN + UDP_HEADER_LEN;
+
+	o->data_size = o->packet_size - IP_HEADER_LEN - UDP_HEADER_LEN;
+	return (0);
 }

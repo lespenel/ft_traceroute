@@ -1,54 +1,47 @@
+#include <stdio.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+
 #include "client.h"
 #include "options.h"
 
-#include "stdio.h"
-#include <netinet/in.h>
-
-static int	set_ttl(int sock_fd, int ttl)
-{
-	if (setsockopt(sock_fd, IPPROTO_IP, IP_TTL, &ttl, sizeof(ttl)) < 0)
-	{
-		perror("setsockopt IP_TTL");
-		return (-1);
-	}
-	return (0);
-}
-
-#define NB_OF_PROBES 3
-int	print_header(t_client *c, t_options *o);
+static int	set_ttl(int sock_fd, int ttl);
+static int	print_header(t_client *c, t_options *o);
+static int	handle_single_hop(t_client *c, t_options *o, int curr_ttl);
 
 int	client_run(t_client *c, t_options *o)
 {
-	int	rx_ret;
 	int	curr_ttl = o->first_ttl;
-	int	hop_cnt = 0;
 
 	print_header(c, o);
-	while (hop_cnt < o->max_ttl)
+	while (curr_ttl <= o->max_ttl && c->status == RUNNING)
 	{
 		if (set_ttl(c->sock_udp, curr_ttl) < 0)
 			return (-1);
 		client_reset(c);
-		printf(" %d  ", hop_cnt);
-		while (c->prob_sent < o->max_probe)
-		{
-			if (client_send(c, o) < 0)
-				return (-1);
-			c->prob_sent++;
-			rx_ret = client_recv(c, o);
-			if (rx_ret == -1)
-				return (-1);
-			c->prob_current_port++;
-		}
-		++hop_cnt;
+		if (handle_single_hop(c, o, curr_ttl) < 0)
+			return (-1);
 		++curr_ttl;
 	}
 	return (0);
 }
 
-#include <arpa/inet.h>
+static int	handle_single_hop(t_client *c, t_options *o, int curr_tll)
+{
+	printf("%2d  ", curr_tll);
+	while (c->prob_sent < o->max_probe)
+	{
+		if (client_send(c, o) < 0)
+			return (-1);
+		c->prob_sent++;
+		if (client_recv(c, o) == -1)
+			return (-1);
+		c->prob_current_port++;
+	}
+	return (0);
+}
 
-int	print_header(t_client *c, t_options *o)
+static int	print_header(t_client *c, t_options *o)
 {
 	(void)c;
 	char	str_ip[INET_ADDRSTRLEN];
@@ -58,6 +51,16 @@ int	print_header(t_client *c, t_options *o)
 		return (-1);
 
 	printf("traceroute to %s (%s), %d hops max, %zu byte packets\n",
-			o->raw_host, str_ip, o->max_ttl, o->data_size);
+			o->raw_host, str_ip, o->max_ttl, o->packet_size);
+	return (0);
+}
+
+static int	set_ttl(int sock_fd, int ttl)
+{
+	if (setsockopt(sock_fd, IPPROTO_IP, IP_TTL, &ttl, sizeof(ttl)) < 0)
+	{
+		perror("setsockopt IP_TTL");
+		return (-1);
+	}
 	return (0);
 }

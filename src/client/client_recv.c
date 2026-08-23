@@ -35,7 +35,10 @@ int	client_recv(t_client *c, t_options *o)
 		return (-1);
 	}
 	if (received)
+	{
+		c->prob_recv++;
 		return (handle_packet(c, o, buffer, received));
+	}
 	return (0);
 }
 
@@ -56,8 +59,8 @@ static int	handle_packet(t_client *c, t_options *o,
 	{
 		case ICMP_DST_UNREACHABLE:
 		case ICMP_TIME_EXCEEDED:
-		case ICMP_REDIRECT:
-		case ICMP_PARAM_PROBLEM:
+			if (pkt.icmp.type == ICMP_DST_UNREACHABLE && pkt.icmp.code == 3)
+				c->status = STOP;
 			if (print_error_pkt(c, o, &pkt) < 0)
 				return (-1);
 			return (0);
@@ -76,7 +79,7 @@ static int	handle_timeout(t_client *c, t_options *o)
 	return (0);
 }
 
-int	f(t_packet *pkt, uint8_t numeric)
+int	print_hop_name(t_client *c, t_packet *pkt, uint8_t numeric)
 {
 	char	src_ip[INET_ADDRSTRLEN] = {};
 	char	host[NI_MAXHOST];
@@ -89,8 +92,10 @@ int	f(t_packet *pkt, uint8_t numeric)
 	iptoa(pkt->ip.src_ip, src_ip);
 
 	if (numeric == 0)
-		ret = getnameinfo((const struct sockaddr *)&addr,
-				sizeof(struct sockaddr_in), host, NI_MAXHOST, NULL, 0, NI_NAMEREQD);
+		ret = getnameinfo((struct sockaddr *)&addr, sizeof(struct sockaddr_in),
+				host, NI_MAXHOST, NULL, 0, NI_NAMEREQD);
+	if (c->prob_sent > 1)
+		printf(" ");
 	if (ret != 0)
 		printf("%s (%s) ", src_ip, src_ip);
 	else
@@ -102,10 +107,10 @@ static int	print_error_pkt(t_client *c, t_options *o, t_packet *pkt)
 {
 	float us = (get_time_us() - c->prob_sent_time) / 1000.;
 
-	if (c->prob_has_reply == 0)
+	if (c->prob_recv <= 1)
 	{
-		f(pkt, o->numeric);
-		c->prob_has_reply = 1;
+		print_hop_name(c, pkt, o->numeric);
+		c->prob_recv = 1;
 	}
 	if (c->prob_sent == o->max_probe)
 		printf(" %.3f ms\n", us);

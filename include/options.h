@@ -15,6 +15,7 @@ typedef struct s_options
 	int				numeric;
 	int				max_probe;
 	uint16_t		default_port;
+	size_t			packet_size;
 	size_t			data_size;
 
 	const char		*raw_host;

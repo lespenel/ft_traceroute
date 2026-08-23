@@ -1,19 +1,21 @@
+#include <stdio.h>
+
 #include "client.h"
 #include "options.h"
 
 #define TRACEROUTE_EXIT_CODE	2
 
-#include <stdio.h>
 int	main(int argc, char **argv)
 {
 	t_client	client;
 	t_options	options;
 	int			parse_ret;
-    setvbuf(stdout, NULL, _IONBF, 0);
+
+	setvbuf(stdout, NULL, _IONBF, 0);
 
 	opt_init(&options);
 	parse_ret = opt_parse(argc, argv, &options);
-	opt_print(&options); //debug
+	// opt_print(&options); //debug
 	if (parse_ret == PARSE_ERRROR)
 		return (TRACEROUTE_EXIT_CODE);
 	if (parse_ret == PARSE_STOP)
