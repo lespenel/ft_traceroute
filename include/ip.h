@@ -25,7 +25,6 @@ typedef struct s_ip_header
 
 int		ip_header_parse(const uint8_t *raw, size_t len, t_ip_header *ip);
 int		ip_header_parse_embedded(const uint8_t *raw, size_t len, t_ip_header *ip);
-void	ip_header_print(t_ip_header *ip);
 
 void	iptoa(uint32_t ip, char *out);
 

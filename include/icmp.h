@@ -28,7 +28,5 @@ typedef struct s_icmp_header
 
 int		icmp_parse(const uint8_t *raw, size_t len, t_icmp_header *icmp);
 int		icmp_parse_embedded(const uint8_t *raw, size_t len, t_icmp_header *icmp);
-void	icmp_print(const t_icmp_header *icmp, size_t size);
-void	icmp_print_diag(uint8_t type, uint8_t code);
 
 #endif

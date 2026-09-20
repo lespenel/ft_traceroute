@@ -11,14 +11,11 @@ SRC := main.c \
 	   client/handle_packet.c \
 	   \
 	   icmp/icmp_parse.c \
-	   icmp/icmp_print.c \
 	   \
 	   ip/ip_header_parse.c \
-	   ip/ip_header_print.c \
 	   ip/iptoa.c \
 	   \
 	   packet/packet_parse.c \
-	   packet/packet_print_dump.c \
 	   \
 	   options/opt_debug.c \
 	   options/opt_handle.c \

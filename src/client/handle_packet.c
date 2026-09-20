@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "client.h"
+#include "icmp.h"
 #include "ip.h"
 #include "options.h"
 #include "packet.h"
@@ -17,18 +18,27 @@ int	handle_packet(t_client *c, t_options *o, const uint8_t *raw, size_t raw_len)
 	if (packet_parse(raw, raw_len, &pkt) == -1)
 		return (IDLE);
 
-	//debug
-	// icmp_print_diag(pkt.icmp.type, pkt.icmp.code);
-	switch (pkt.icmp.type)
+	if (pkt.icmp.type == ICMP_TIME_EXCEEDED
+			|| pkt.icmp.type == ICMP_DST_UNREACHABLE)
 	{
-		case ICMP_DST_UNREACHABLE:
-		case ICMP_TIME_EXCEEDED:
-			if (is_my_packet(c, &pkt, raw) == 0)
-				return (IDLE);
-			if (pkt.icmp.type == ICMP_DST_UNREACHABLE && pkt.icmp.code == 3)
-				c->status = STOP;
-			if (print_cur_probe(c, o, &pkt) < 0)
-				return (-1);
+		if (is_my_packet(c, &pkt, raw) == 0)
+			return (IDLE);
+		if (print_cur_probe(c, o, &pkt) < 0)
+			return (-1);
+		if (pkt.icmp.type == ICMP_DST_UNREACHABLE)
+		{
+			c->status = STOP;
+			if (pkt.icmp.code == 3)
+				return (DONE);
+			if (pkt.icmp.code == 0)
+				printf(" !N");
+			else if (pkt.icmp.code == 1)
+				printf(" !H");
+			else if (pkt.icmp.code == 2)
+				printf(" !P");
+			else
+				printf(" !%d", pkt.icmp.code);
+		}
 	}
 	return (DONE);
 }
@@ -56,7 +66,9 @@ static int	is_my_packet(t_client *c, t_packet *pkt, const uint8_t *raw)
 	/* The src_port should match our otherwise the packet is for another process 
 	 * The dst_port should match our otherwise the packet is from a previous probe
 	 * */
-	if (ntohs(src_port) != c->bind_port || ntohs(dst_port) != c->prob_current_port)
+	if (ntohs(src_port) != c->bind_port)
+		return (0);
+	if (ntohs(dst_port) != c->prob_current_port)
 		return (0);
 	return (1);
 }
