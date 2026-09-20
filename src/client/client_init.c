@@ -13,9 +13,6 @@ static int	set_raw_sockopts(t_options *o, int sock_fd);
 static int	set_ttl(int sock_fd, int ttl);
 static int	set_rcvtime(int sock_fd, long int sec, long int usec);
 
-#define RCVTIME_TIMEO_S		5
-#define RCVTIME_TIMEO_US	(0 * 1000)
-
 static void	fill_data_buf(void *s, size_t n)
 {
 	size_t i = 0;
@@ -82,7 +79,7 @@ int	client_init(t_client *c, t_options *o)
 
 void	client_reset(t_client *c)
 {
-	c->prob_recv = 0;
+	c->last_reply_addr = 0;
 	c->prob_sent = 0;
 	c->prob_sent_time = 0;
 }
@@ -97,7 +94,7 @@ static int	set_dtg_sockopts(t_options *o, int sock_fd)
 static int	set_raw_sockopts(t_options *o, int sock_fd)
 {
 	(void)o;
-	if (set_rcvtime(sock_fd, RCVTIME_TIMEO_S, RCVTIME_TIMEO_US) < 0)
+	if (set_rcvtime(sock_fd, 0, RECVTIME_US_TO) < 0)
 		return (-1);
 	return (0);
 }

@@ -18,6 +18,13 @@ typedef enum e_status
 	RUNNING,
 }	t_status;
 
+enum e_recv_state
+{
+	ERROR = -1,
+	IDLE,
+	DONE,
+};
+
 typedef struct s_client
 {
 	int			sock_udp;
@@ -28,10 +35,11 @@ typedef struct s_client
 	uint8_t		status;
 	uint16_t	bind_port;
 
-	int			prob_recv;
+	uint32_t	last_reply_addr;
 	int			prob_sent;
 	uint64_t	prob_sent_time;
 	uint16_t	prob_current_port;
+	double		curr_rtt;
 }	t_client;
 
 struct s_options;

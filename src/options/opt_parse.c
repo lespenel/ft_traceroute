@@ -21,13 +21,14 @@ int	opt_parse(int argc, char * const *argv, t_options *o)
 		{"first", required_argument, NULL, 'f'},
 		{"queries", required_argument, NULL, 'q'},
 		{"numeric", no_argument, NULL, 'n'},
+		{"wait", required_argument, NULL, 'w'},
 		{0, 0, 0, 0}
 	};
 	int	opt;
 	int	ret;
 
 	opterr = 0;
-	while ((opt = getopt_long(argc, argv, "hnm:f:q:", long_op, NULL)) != -1)
+	while ((opt = getopt_long(argc, argv, "hnm:f:q:w:", long_op, NULL)) != -1)
 	{
 		ret = opt_handle(opt, argv, o);
 		if (ret != PARSE_OK)
@@ -87,7 +88,7 @@ static int	parse_packet_len(int argc, char * const *argv, t_options *o)
 	if (optind >= argc)
 		return (PARSE_OK);
 
-	if (opt_parse_size_t(argv[optind], &o->data_size, 0, 65000) != PARSE_OK)
+	if (opt_parse_size_t(argv[optind], &o->packet_size, 0, 65000) != PARSE_OK)
 		return (PARSE_ERRROR);
 
 	if (o->packet_size < (IP_HEADER_LEN + UDP_HEADER_LEN))

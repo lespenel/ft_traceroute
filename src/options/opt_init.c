@@ -15,5 +15,6 @@ void	opt_init(t_options *o)
 	o->numeric = 0;
 	o->max_probe = 3;
 	o->packet_size = 60;
+	o->wait_time_us = 3 * ONE_SEC_IN_US;
 	o->data_size = o->packet_size - IP_HEADER_LEN - UDP_HEADER_LEN;
 }

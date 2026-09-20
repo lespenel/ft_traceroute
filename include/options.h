@@ -4,7 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define MAX_VAL_TTL 255
+#define MAX_VAL_TTL			255
+#define ONE_SEC_IN_US		1000000
+#define RECVTIME_US_TO		20000
 
 #include <netdb.h>
 
@@ -17,6 +19,7 @@ typedef struct s_options
 	uint16_t		default_port;
 	size_t			packet_size;
 	size_t			data_size;
+	size_t			wait_time_us;
 
 	const char		*raw_host;
 	struct sockaddr addr;

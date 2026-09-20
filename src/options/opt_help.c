@@ -27,6 +27,8 @@ int	opt_help(void)
 		{'f', "first=first_ttl", "specifies with what TTL to start. Defaults to 1"},
 		{'q', "queries=nqueries", "Set the number of probes per each hop. Default is 3"},
 		{'n', "numeric", "Do not resolve IP addresses to their domain names"},
+		{'w', "wait=HERE", "Wait for a probe no more than HERE (default 3)"},
+
 	};
 	const size_t				map_len = (sizeof(map) / sizeof(map[0]));
 	const size_t				longest_opt = find_longest_opt(map, map_len);

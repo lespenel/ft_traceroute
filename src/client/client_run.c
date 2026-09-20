@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
+#include <sys/socket.h>
 
 #include "client.h"
 #include "options.h"
@@ -28,14 +29,21 @@ int	client_run(t_client *c, t_options *o)
 
 static int	handle_single_hop(t_client *c, t_options *o, int curr_tll)
 {
+	int	rcv_state;
+
 	printf("%2d  ", curr_tll);
 	while (c->prob_sent < o->max_probe)
 	{
+		rcv_state = IDLE;
 		if (client_send(c, o) < 0)
 			return (-1);
 		c->prob_sent++;
-		if (client_recv(c, o) == -1)
+
+		while (rcv_state == IDLE)
+			rcv_state = client_recv(c, o);
+		if (rcv_state == -1)
 			return (-1);
+
 		c->prob_current_port++;
 		if (c->prob_sent >= o->max_probe)
 			printf("\n");

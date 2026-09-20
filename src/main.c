@@ -16,7 +16,6 @@ int	main(int argc, char **argv)
 
 	opt_init(&options);
 	parse_ret = opt_parse(argc, argv, &options);
-	// opt_print(&options); //debug
 	if (parse_ret == PARSE_ERRROR)
 		return (TRACEROUTE_EXIT_CODE);
 	if (parse_ret == PARSE_STOP)
