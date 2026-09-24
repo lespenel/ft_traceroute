@@ -12,24 +12,38 @@ static int	set_dtg_sockopts(t_options *o, int sock_fd);
 static int	set_raw_sockopts(t_options *o, int sock_fd);
 static int	set_ttl(int sock_fd, int ttl);
 static int	set_rcvtime(int sock_fd, long int sec, long int usec);
-
-static void	fill_data_buf(void *s, size_t n)
-{
-	size_t i = 0;
-	size_t j = 0x40;
-
-	while (i < n)
-	{
-		// 40 to 7F
-		((unsigned char *)s)[i] = j;
-		j = (j + 1) % 0x40 + 0x40;
-		++i;
-	}
-}
+static void	fill_data_buf(void *s, size_t n);
+static int	init_sockets(t_client *c, t_options *o);
 
 int	client_init(t_client *c, t_options *o)
 {
+	struct sockaddr_in a;
 
+	if (init_sockets(c, o) < 0)
+		return (-1);
+
+	c->bind_port = SRC_PORT_BASE | (uint16_t)getpid();
+
+	a.sin_family = AF_INET;
+	a.sin_addr.s_addr = INADDR_ANY;
+	a.sin_port = htons(c->bind_port);
+	if (bind(c->sock_udp, (struct sockaddr *)&a, sizeof(struct sockaddr_in)) < 0)
+	{
+		close(c->sock_udp);
+		close(c->sock_raw);
+		perror("bind");
+		return (-1);
+	}
+	memset(c->tx_buf, 0, sizeof(c->tx_buf));
+	fill_data_buf(c->tx_buf, o->data_size);
+	c->prob_current_port = o->default_port;
+	c->status = RUNNING;
+	client_reset(c);
+	return (0);
+}
+
+static int	init_sockets(t_client *c, t_options *o)
+{
 	c->sock_raw = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
 	if (c->sock_raw == -1)
 	{
@@ -54,27 +68,21 @@ int	client_init(t_client *c, t_options *o)
 		close(c->sock_raw);
 		return (-1);
 	}
-	struct sockaddr_in a;
-
-	c->bind_port = SRC_PORT_BASE | (uint16_t)getpid();
-
-	a.sin_family = AF_INET;
-	a.sin_addr.s_addr = INADDR_ANY;
-	a.sin_port = htons(c->bind_port);
-	if (bind(c->sock_udp, (struct sockaddr *)&a, sizeof(struct sockaddr_in)) < 0)
-	{
-		close(c->sock_udp);
-		close(c->sock_raw);
-		perror("bind");
-		return (-1);
-	}
-	printf("src port: %u, pid: %u\n", ntohs(a.sin_port), (uint16_t)getpid());
-	memset(c->tx_buf, 0, sizeof(c->tx_buf));
-	fill_data_buf(c->tx_buf, o->data_size);
-	c->prob_current_port = o->default_port;
-	c->status = RUNNING;
-	client_reset(c);
 	return (0);
+}
+
+static void	fill_data_buf(void *s, size_t n)
+{
+	size_t i = 0;
+	size_t j = 0x40;
+
+	while (i < n)
+	{
+		// 40 to 7F
+		((unsigned char *)s)[i] = j;
+		j = (j + 1) % 0x40 + 0x40;
+		++i;
+	}
 }
 
 void	client_reset(t_client *c)

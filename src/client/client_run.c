@@ -14,6 +14,12 @@ int	client_run(t_client *c, t_options *o)
 {
 	int	curr_ttl = o->first_ttl;
 
+	if (curr_ttl > o->max_ttl)
+	{
+		fprintf(stderr, "first hop out of range\n");
+		return (-1);
+	}
+
 	print_header(c, o);
 	while (curr_ttl <= o->max_ttl && c->status == RUNNING)
 	{

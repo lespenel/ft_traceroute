@@ -71,7 +71,7 @@ static int	parse_nqueries(char *optarg, int *nequeries)
 {
 	size_t	val;
 
-	if (opt_parse_size_t(optarg, &val, 0, 10) == PARSE_ERRROR)
+	if (opt_parse_size_t(optarg, &val, 1, 10) == PARSE_ERRROR)
 	{
 		return (PARSE_ERRROR);
 	}
